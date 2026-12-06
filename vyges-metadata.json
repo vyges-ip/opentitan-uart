@@ -14,7 +14,7 @@
     "digital"
   ],
   "created": "2026-04-06T01:50:25Z",
-  "updated": "2026-06-09T21:37:15Z",
+  "updated": "2026-12-06T22:09:23Z",
   "source": {
     "type": "git",
     "url": "https://github.com/lowRISC/opentitan",
@@ -43,7 +43,8 @@
       "signals": [
         {
           "name": "clk_i",
-          "direction": "input"
+          "direction": "input",
+          "width": 1
         }
       ]
     },
@@ -57,7 +58,8 @@
       "signals": [
         {
           "name": "rst_ni",
-          "direction": "input"
+          "direction": "input",
+          "width": 1
         }
       ]
     },
@@ -66,20 +68,22 @@
       "direction": "slave",
       "protocol": "TL-UL",
       "port": "tl_i",
-      "width": 32,
+      "width": 109,
       "description": "TileLink UL register-access interface",
       "signals": [
         {
           "name": "tl_i",
           "direction": "input",
           "type": "bus",
-          "description": "TL-UL host-to-device (tl_h2d_t struct)"
+          "description": "TL-UL host-to-device (tl_h2d_t struct)",
+          "width": 109
         },
         {
           "name": "tl_o",
           "direction": "output",
           "type": "bus",
-          "description": "TL-UL device-to-host (tl_d2h_t struct)"
+          "description": "TL-UL device-to-host (tl_d2h_t struct)",
+          "width": 66
         }
       ],
       "protocol_level": "signed"
@@ -89,7 +93,7 @@
       "direction": "input",
       "protocol": "custom",
       "port": "alert_rx_i",
-      "width": 1,
+      "width": 4,
       "description": "OpenTitan alert handler input (tied off when alert_handler absent)"
     },
     {
@@ -97,7 +101,7 @@
       "direction": "output",
       "protocol": "custom",
       "port": "alert_tx_o",
-      "width": 1,
+      "width": 2,
       "description": "OpenTitan alert handler output (dangling when alert_handler absent)"
     },
     {
@@ -105,7 +109,7 @@
       "direction": "input",
       "protocol": "custom",
       "port": "racl_policies_i",
-      "width": 1,
+      "width": 4,
       "description": "OpenTitan RACL policy vector (tied off when EnableRacl=0)"
     },
     {
@@ -113,7 +117,7 @@
       "direction": "output",
       "protocol": "custom",
       "port": "racl_error_o",
-      "width": 1,
+      "width": 37,
       "description": "OpenTitan RACL error log (dangling when EnableRacl=0)"
     },
     {
@@ -154,15 +158,7 @@
       "protocol": "level",
       "port": "intr_tx_watermark_o",
       "width": 1,
-      "description": "TX FIFO watermark interrupt"
-    },
-    {
-      "type": "interrupt",
-      "direction": "output",
-      "protocol": "level",
-      "port": "intr_tx_empty_o",
-      "width": 1,
-      "description": "TX FIFO empty interrupt"
+      "description": "raised if the transmit FIFO is past the high-water mark. (status interrupt)"
     },
     {
       "type": "interrupt",
@@ -170,7 +166,7 @@
       "protocol": "level",
       "port": "intr_rx_watermark_o",
       "width": 1,
-      "description": "RX FIFO watermark interrupt"
+      "description": "raised if the receive FIFO is past the high-water mark. (status interrupt)"
     },
     {
       "type": "interrupt",
@@ -178,7 +174,7 @@
       "protocol": "level",
       "port": "intr_tx_done_o",
       "width": 1,
-      "description": "TX done interrupt"
+      "description": "raised if the transmit FIFO has emptied and no transmit is ongoing. (event interrupt)"
     },
     {
       "type": "interrupt",
@@ -186,7 +182,7 @@
       "protocol": "level",
       "port": "intr_rx_overflow_o",
       "width": 1,
-      "description": "RX overflow interrupt"
+      "description": "raised if the receive FIFO has overflowed. (event interrupt)"
     },
     {
       "type": "interrupt",
@@ -194,7 +190,7 @@
       "protocol": "level",
       "port": "intr_rx_frame_err_o",
       "width": 1,
-      "description": "RX frame error interrupt"
+      "description": "raised if a framing error has been detected on receive. (event interrupt)"
     },
     {
       "type": "interrupt",
@@ -202,7 +198,7 @@
       "protocol": "level",
       "port": "intr_rx_break_err_o",
       "width": 1,
-      "description": "RX break error interrupt"
+      "description": "raised if break condition has been detected on receive. (event interrupt)"
     },
     {
       "type": "interrupt",
@@ -210,7 +206,7 @@
       "protocol": "level",
       "port": "intr_rx_timeout_o",
       "width": 1,
-      "description": "RX timeout interrupt"
+      "description": "raised if RX FIFO has characters remaining in the FIFO without being retrieved for the programmed time period. (event interrupt)"
     },
     {
       "type": "interrupt",
@@ -218,7 +214,15 @@
       "protocol": "level",
       "port": "intr_rx_parity_err_o",
       "width": 1,
-      "description": "RX parity error interrupt"
+      "description": "raised if the receiver has detected a parity error. (event interrupt)"
+    },
+    {
+      "type": "interrupt",
+      "direction": "output",
+      "protocol": "level",
+      "port": "intr_tx_empty_o",
+      "width": 1,
+      "description": "raised if the transmit FIFO is empty. (status interrupt)"
     }
   ],
   "parameters": [
@@ -977,39 +981,22 @@
   ],
   "dependencies": [
     {
-      "name": "tlul_pkg",
-      "type": "bus",
-      "description": "TileLink UL protocol package for communication"
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "rtl"
     },
     {
-      "name": "uart_reg_pkg",
-      "type": "library",
-      "description": "UART register package containing data structures and parameters"
+      "name": "opentitan-tlul",
+      "type": "ip",
+      "fileset": "rtl"
     },
     {
-      "name": "prim_assert",
-      "type": "library",
-      "description": "Assertion library for design verification"
+      "name": "lowrisc:virtual_constants:top_pkg",
+      "type": "virtual"
     },
     {
-      "name": "prim_reg_we_check",
-      "type": "library",
-      "description": "Primitive for write enable checking"
-    },
-    {
-      "name": "tlul_cmd_intg_chk",
-      "type": "library",
-      "description": "TileLink command integrity checker"
-    },
-    {
-      "name": "tlul_rsp_intg_gen",
-      "type": "library",
-      "description": "TileLink response integrity generator"
-    },
-    {
-      "name": "tlul_adapter_reg",
-      "type": "library",
-      "description": "TileLink adapter for register interface"
+      "name": "lowrisc:virtual_constants:top_racl_pkg",
+      "type": "virtual"
     }
   ],
   "test": {
@@ -1134,5 +1121,24 @@
       ]
     }
   },
-  "top_module": "uart"
+  "top_module": "uart",
+  "filesets": {
+    "rtl": {
+      "type": "rtl",
+      "files": [
+        "rtl/uart_reg_pkg.sv",
+        "rtl/uart_reg_top.sv",
+        "rtl/uart_rx.sv",
+        "rtl/uart_tx.sv",
+        "rtl/uart_core.sv",
+        "rtl/uart.sv"
+      ],
+      "depends": [
+        "lowrisc:virtual_constants:top_pkg",
+        "opentitan-prim",
+        "opentitan-tlul",
+        "lowrisc:virtual_constants:top_racl_pkg"
+      ]
+    }
+  }
 }

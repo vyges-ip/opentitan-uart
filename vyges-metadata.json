@@ -274,81 +274,673 @@
   "registers": [
     {
       "name": "INTR_STATE",
-      "offset": "0x00",
-      "access": "RW",
-      "description": "Interrupt state"
+      "offset": "0x0",
+      "access": "MIXED",
+      "description": "Interrupt State Register",
+      "width": 32,
+      "reset": "0x101",
+      "fields": [
+        {
+          "name": "tx_watermark",
+          "lsb": 0,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x1",
+          "description": "raised if the transmit FIFO is past the high-water mark."
+        },
+        {
+          "name": "rx_watermark",
+          "lsb": 1,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "raised if the receive FIFO is past the high-water mark."
+        },
+        {
+          "name": "tx_done",
+          "lsb": 2,
+          "width": 1,
+          "access": "RW1C",
+          "reset": "0x0",
+          "description": "raised if the transmit FIFO has emptied and no transmit is ongoing."
+        },
+        {
+          "name": "rx_overflow",
+          "lsb": 3,
+          "width": 1,
+          "access": "RW1C",
+          "reset": "0x0",
+          "description": "raised if the receive FIFO has overflowed."
+        },
+        {
+          "name": "rx_frame_err",
+          "lsb": 4,
+          "width": 1,
+          "access": "RW1C",
+          "reset": "0x0",
+          "description": "raised if a framing error has been detected on receive."
+        },
+        {
+          "name": "rx_break_err",
+          "lsb": 5,
+          "width": 1,
+          "access": "RW1C",
+          "reset": "0x0",
+          "description": "raised if break condition has been detected on receive."
+        },
+        {
+          "name": "rx_timeout",
+          "lsb": 6,
+          "width": 1,
+          "access": "RW1C",
+          "reset": "0x0",
+          "description": "raised if RX FIFO has characters remaining in the FIFO without being retrieved for the programmed time period."
+        },
+        {
+          "name": "rx_parity_err",
+          "lsb": 7,
+          "width": 1,
+          "access": "RW1C",
+          "reset": "0x0",
+          "description": "raised if the receiver has detected a parity error."
+        },
+        {
+          "name": "tx_empty",
+          "lsb": 8,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x1",
+          "description": "raised if the transmit FIFO is empty."
+        }
+      ]
     },
     {
       "name": "INTR_ENABLE",
-      "offset": "0x04",
+      "offset": "0x4",
       "access": "RW",
-      "description": "Interrupt enable"
+      "description": "Interrupt Enable Register",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "tx_watermark",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable interrupt when !!INTR_STATE.tx_watermark is set."
+        },
+        {
+          "name": "rx_watermark",
+          "lsb": 1,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable interrupt when !!INTR_STATE.rx_watermark is set."
+        },
+        {
+          "name": "tx_done",
+          "lsb": 2,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable interrupt when !!INTR_STATE.tx_done is set."
+        },
+        {
+          "name": "rx_overflow",
+          "lsb": 3,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable interrupt when !!INTR_STATE.rx_overflow is set."
+        },
+        {
+          "name": "rx_frame_err",
+          "lsb": 4,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable interrupt when !!INTR_STATE.rx_frame_err is set."
+        },
+        {
+          "name": "rx_break_err",
+          "lsb": 5,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable interrupt when !!INTR_STATE.rx_break_err is set."
+        },
+        {
+          "name": "rx_timeout",
+          "lsb": 6,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable interrupt when !!INTR_STATE.rx_timeout is set."
+        },
+        {
+          "name": "rx_parity_err",
+          "lsb": 7,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable interrupt when !!INTR_STATE.rx_parity_err is set."
+        },
+        {
+          "name": "tx_empty",
+          "lsb": 8,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable interrupt when !!INTR_STATE.tx_empty is set."
+        }
+      ]
     },
     {
       "name": "INTR_TEST",
-      "offset": "0x08",
+      "offset": "0x8",
       "access": "WO",
-      "description": "Interrupt test"
+      "description": "Interrupt Test Register",
+      "width": 32,
+      "reset": "0x0",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "tx_watermark",
+          "lsb": 0,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to force !!INTR_STATE.tx_watermark to 1."
+        },
+        {
+          "name": "rx_watermark",
+          "lsb": 1,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to force !!INTR_STATE.rx_watermark to 1."
+        },
+        {
+          "name": "tx_done",
+          "lsb": 2,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to force !!INTR_STATE.tx_done to 1."
+        },
+        {
+          "name": "rx_overflow",
+          "lsb": 3,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to force !!INTR_STATE.rx_overflow to 1."
+        },
+        {
+          "name": "rx_frame_err",
+          "lsb": 4,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to force !!INTR_STATE.rx_frame_err to 1."
+        },
+        {
+          "name": "rx_break_err",
+          "lsb": 5,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to force !!INTR_STATE.rx_break_err to 1."
+        },
+        {
+          "name": "rx_timeout",
+          "lsb": 6,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to force !!INTR_STATE.rx_timeout to 1."
+        },
+        {
+          "name": "rx_parity_err",
+          "lsb": 7,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to force !!INTR_STATE.rx_parity_err to 1."
+        },
+        {
+          "name": "tx_empty",
+          "lsb": 8,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to force !!INTR_STATE.tx_empty to 1."
+        }
+      ]
     },
     {
       "name": "ALERT_TEST",
-      "offset": "0x0C",
-      "access": "WO",
-      "description": "Alert test"
+      "offset": "0xc",
+      "access": "MIXED",
+      "description": "Alert Test Register",
+      "width": 32,
+      "reset": "0x80000000",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "fatal_fault",
+          "lsb": 0,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to trigger one alert event of this kind."
+        },
+        {
+          "name": "regwen",
+          "lsb": 31,
+          "width": 1,
+          "access": "RW0C",
+          "reset": "0x1",
+          "description": "Write 0 to disable alert testing until the next reset."
+        }
+      ]
     },
     {
       "name": "CTRL",
       "offset": "0x10",
       "access": "RW",
-      "description": "Control (NCO + TX/RX enable)"
+      "description": "UART control register",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "TX",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "TX enable"
+        },
+        {
+          "name": "RX",
+          "lsb": 1,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "RX enable"
+        },
+        {
+          "name": "NF",
+          "lsb": 2,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "RX noise filter enable. If the noise filter is enabled, RX line goes through the 3-tap repetition code. It ignores single IP clock period noise."
+        },
+        {
+          "name": "SLPBK",
+          "lsb": 4,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "System loopback enable."
+        },
+        {
+          "name": "LLPBK",
+          "lsb": 5,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Line loopback enable."
+        },
+        {
+          "name": "PARITY_EN",
+          "lsb": 6,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "If true, parity is enabled in both RX and TX directions."
+        },
+        {
+          "name": "PARITY_ODD",
+          "lsb": 7,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "If PARITY_EN is true, this determines the type, 1 for odd parity, 0 for even."
+        },
+        {
+          "name": "RXBLVL",
+          "lsb": 8,
+          "width": 2,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Trigger level for RX break detection. Sets the number of character times the line must be low to detect a break.",
+          "enum": [
+            {
+              "name": "break2",
+              "value": "0x0",
+              "description": "2 characters"
+            },
+            {
+              "name": "break4",
+              "value": "0x1",
+              "description": "4 characters"
+            },
+            {
+              "name": "break8",
+              "value": "0x2",
+              "description": "8 characters"
+            },
+            {
+              "name": "break16",
+              "value": "0x3",
+              "description": "16 characters"
+            }
+          ]
+        },
+        {
+          "name": "NCO",
+          "lsb": 16,
+          "width": 16,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "BAUD clock rate control."
+        }
+      ]
     },
     {
       "name": "STATUS",
       "offset": "0x14",
       "access": "RO",
-      "description": "Status (TXFULL, RXEMPTY, ...)"
+      "description": "UART live status register",
+      "width": 32,
+      "reset": "0x3c",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "TXFULL",
+          "lsb": 0,
+          "width": 1,
+          "access": "RO",
+          "description": "TX buffer is full"
+        },
+        {
+          "name": "RXFULL",
+          "lsb": 1,
+          "width": 1,
+          "access": "RO",
+          "description": "RX buffer is full"
+        },
+        {
+          "name": "TXEMPTY",
+          "lsb": 2,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x1",
+          "description": "TX FIFO is empty"
+        },
+        {
+          "name": "TXIDLE",
+          "lsb": 3,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x1",
+          "description": "TX FIFO is empty and all bits have been transmitted"
+        },
+        {
+          "name": "RXIDLE",
+          "lsb": 4,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x1",
+          "description": "RX is idle"
+        },
+        {
+          "name": "RXEMPTY",
+          "lsb": 5,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x1",
+          "description": "RX FIFO is empty"
+        }
+      ]
     },
     {
       "name": "RDATA",
       "offset": "0x18",
       "access": "RO",
-      "description": "Read data"
+      "description": "UART read data",
+      "width": 32,
+      "reset": "0x0",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "RDATA",
+          "lsb": 0,
+          "width": 8,
+          "access": "RO"
+        }
+      ]
     },
     {
       "name": "WDATA",
-      "offset": "0x1C",
+      "offset": "0x1c",
       "access": "WO",
-      "description": "Write data"
+      "description": "UART write data",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "WDATA",
+          "lsb": 0,
+          "width": 8,
+          "access": "WO",
+          "reset": "0x0"
+        }
+      ]
     },
     {
       "name": "FIFO_CTRL",
       "offset": "0x20",
-      "access": "RW",
-      "description": "FIFO control"
+      "access": "MIXED",
+      "description": "UART FIFO control register",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "RXRST",
+          "lsb": 0,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "RX fifo reset. Write 1 to the register resets RX_FIFO. Read returns 0"
+        },
+        {
+          "name": "TXRST",
+          "lsb": 1,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "TX fifo reset. Write 1 to the register resets TX_FIFO. Read returns 0"
+        },
+        {
+          "name": "RXILVL",
+          "lsb": 2,
+          "width": 3,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Trigger level for RX interrupts. If the FIFO depth is greater than or equal to the setting, it raises rx_watermark interrupt.",
+          "enum": [
+            {
+              "name": "rxlvl1",
+              "value": "0x0",
+              "description": "1 character"
+            },
+            {
+              "name": "rxlvl2",
+              "value": "0x1",
+              "description": "2 characters"
+            },
+            {
+              "name": "rxlvl4",
+              "value": "0x2",
+              "description": "4 characters"
+            },
+            {
+              "name": "rxlvl8",
+              "value": "0x3",
+              "description": "8 characters"
+            },
+            {
+              "name": "rxlvl16",
+              "value": "0x4",
+              "description": "16 characters"
+            },
+            {
+              "name": "rxlvl32",
+              "value": "0x5",
+              "description": "32 characters"
+            },
+            {
+              "name": "rxlvl62",
+              "value": "0x6",
+              "description": "62 characters"
+            }
+          ]
+        },
+        {
+          "name": "TXILVL",
+          "lsb": 5,
+          "width": 3,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Trigger level for TX interrupts. If the FIFO depth is less than the setting, it raises tx_watermark interrupt.",
+          "enum": [
+            {
+              "name": "txlvl1",
+              "value": "0x0",
+              "description": "1 character"
+            },
+            {
+              "name": "txlvl2",
+              "value": "0x1",
+              "description": "2 characters"
+            },
+            {
+              "name": "txlvl4",
+              "value": "0x2",
+              "description": "4 characters"
+            },
+            {
+              "name": "txlvl8",
+              "value": "0x3",
+              "description": "8 characters"
+            },
+            {
+              "name": "txlvl16",
+              "value": "0x4",
+              "description": "16 characters"
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "FIFO_STATUS",
       "offset": "0x24",
       "access": "RO",
-      "description": "FIFO status"
+      "description": "UART FIFO status register",
+      "width": 32,
+      "reset": "0x0",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "TXLVL",
+          "lsb": 0,
+          "width": 8,
+          "access": "RO",
+          "description": "Current fill level of TX fifo"
+        },
+        {
+          "name": "RXLVL",
+          "lsb": 16,
+          "width": 8,
+          "access": "RO",
+          "description": "Current fill level of RX fifo"
+        }
+      ]
     },
     {
       "name": "OVRD",
       "offset": "0x28",
       "access": "RW",
-      "description": "TX/RX override"
+      "description": "TX pin override control. Gives direct SW control over TX pin state",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "TXEN",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable TX pin override control"
+        },
+        {
+          "name": "TXVAL",
+          "lsb": 1,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Write to set the value of the TX pin"
+        }
+      ]
     },
     {
       "name": "VAL",
-      "offset": "0x2C",
+      "offset": "0x2c",
       "access": "RO",
-      "description": "Sampled RX line value"
+      "description": "UART oversampled values",
+      "width": 32,
+      "reset": "0x0",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "RX",
+          "lsb": 0,
+          "width": 16,
+          "access": "RO",
+          "description": "Last 16 oversampled values of RX. Most recent bit is bit 0, oldest 15."
+        }
+      ]
     },
     {
       "name": "TIMEOUT_CTRL",
       "offset": "0x30",
       "access": "RW",
-      "description": "RX timeout control"
+      "description": "UART RX timeout control",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "VAL",
+          "lsb": 0,
+          "width": 24,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "RX timeout value in UART bit times"
+        },
+        {
+          "name": "EN",
+          "lsb": 31,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable RX timeout feature"
+        }
+      ]
     }
   ],
   "performance": {},

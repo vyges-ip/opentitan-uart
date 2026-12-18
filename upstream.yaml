@@ -3,7 +3,7 @@ upstream:
   type: "monorepo"
   source: https://github.com/lowRISC/opentitan
   path: hw/ip/uart
-  commit: 67e81a73c255956c045a365db14696b4f5b98141
+  commit: aa2298e73563a55f6d4b8008548dc59a8b262586
   extracted_at: "2026-03-23T01:27:22Z"
 import:
   data:
